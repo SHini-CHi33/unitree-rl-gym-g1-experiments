@@ -56,9 +56,7 @@ def main():
     args = parser.parse_args()
 
     config_path = os.path.join(
-        LEGGED_GYM_ROOT_DIR,
-        "deploy",
-        "deploy_mujoco",
+        os.path.dirname(os.path.abspath(__file__)),
         "configs",
         args.config_file,
     )
