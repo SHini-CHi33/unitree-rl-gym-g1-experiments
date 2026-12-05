@@ -1,0 +1,3 @@
+G1RoughCfg.rewards.scales.action_rate = -0.02
+
+Day 12 action-rate experiment value recorded in the Day 13 study notes. This is a parameter snapshot, not a complete standalone G1 training configuration.
