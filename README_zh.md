@@ -6,7 +6,7 @@
 
 本仓库记录基于 [Unitree RL Gym](https://github.com/unitreerobotics/unitree_rl_gym) 开展的个人修改与实验，包含两项相关但相互独立的工作：
 
-1. **PPO 奖励单因素实验：** 将 G1 的 \`action_rate\` 奖励权重从 \`-0.01\` 改为 \`-0.02\`，研究动作平滑性与速度跟踪之间的权衡。
+1. **PPO 奖励单因素实验：** 将 G1 的 `action_rate` 奖励权重从 `-0.01` 改为 `-0.02`，研究动作平滑性与速度跟踪之间的权衡。
 2. **MuJoCo Sim2Sim 闭环速度跟踪：** 修改部署循环，按仿真时间切换前进速度指令，将机身线速度转换到机器人坐标系，并把指令与实际速度记录到 CSV。
 
 这是独立的实验记录仓库，不是宇树官方实现，也不替代上游训练工程。
@@ -38,12 +38,12 @@
 
 ### PPO Action Rate 奖励单因素实验
 
-| 实验组 | \`action_rate\` 权重 | 本地训练目录 |
+| 实验组 | `action_rate` 权重 | 本地训练目录 |
 |---|---:|---|
-| Baseline | \`-0.01\` | \`Nov20_17-12-34_day11_baseline\` |
-| Experiment | \`-0.02\` | \`Nov20_18-21-59_day12_actionrate_002\` |
+| Baseline | `-0.01` | `Nov20_17-12-34_day11_baseline` |
+| Experiment | `-0.02` | `Nov20_18-21-59_day12_actionrate_002` |
 
-本地文件盘点发现，两组训练目录均包含 \`model_1000.pt\` 和 TensorBoard event 文件。当前仓库尚未发布两组标量曲线对比和原始 Action 差值统计；随机种子、并行环境数、源码版本及其他训练参数也仍需核对。因此，现阶段不声称加大惩罚后动作一定更平滑、机器人一定更稳定或速度跟踪一定更好。
+本地文件盘点发现，两组训练目录均包含 `model_1000.pt` 和 TensorBoard event 文件。当前仓库尚未发布两组标量曲线对比和原始 Action 差值统计；随机种子、并行环境数、源码版本及其他训练参数也仍需核对。因此，现阶段不声称加大惩罚后动作一定更平滑、机器人一定更稳定或速度跟踪一定更好。
 
 [实验设计与参数快照](experiments/g1/reward_ablation/action_rate/README.md)
 
@@ -55,19 +55,19 @@
 
 G1 的 Action Rate 项惩罚相邻策略时间步之间的动作变化：
 
-\`\`\`python
+```python
 sum((actions - last_actions) ** 2)
-\`\`\`
+```
 
-该项对总奖励的贡献还会乘以配置中的奖励权重和环境时间步。因此，将权重从 \`-0.01\` 改为 \`-0.02\`，意味着在相同动作变化下，惩罚强度增加一倍。
+该项对总奖励的贡献还会乘以配置中的奖励权重和环境时间步。因此，将权重从 `-0.01` 改为 `-0.02`，意味着在相同动作变化下，惩罚强度增加一倍。
 
 实验假设是：更强的动作变化惩罚可能使策略输出更加平缓，但也可能让控制器对速度指令变化不够敏感。实验目的在于验证这种权衡，而不是预设修改后一定更好。
 
-需要特别注意：\`Episode/rew_action_rate\` 已经包含奖励缩放。该值变得更负，并不能单独证明原始动作变化更大。若要直接比较平滑性，需要记录类似下面的指标：
+需要特别注意：`Episode/rew_action_rate` 已经包含奖励缩放。该值变得更负，并不能单独证明原始动作变化更大。若要直接比较平滑性，需要记录类似下面的指标：
 
-\[
+$
 \operatorname{mean}\left(\|a_t-a_{t-1}\|_2^2\right)
-\]
+$
 
 ### 闭环速度指令跟踪
 
@@ -77,7 +77,7 @@ MuJoCo 实验在固定仿真时刻改变前进速度指令，并记录机器人�
 
 ## 二、控制与评估链路
 
-\`\`\`text
+```text
 速度指令 Command
        |
        v
@@ -107,7 +107,7 @@ MuJoCo 动力学仿真
                     CSV 记录
                          |
                          +---- 下一次策略输入
-\`\`\`
+```
 
 实验采用的时间尺度：
 
@@ -126,19 +126,19 @@ MuJoCo Free Joint 的平移速度在世界坐标系下。代码通过旋转矩�
 
 | 文件 | 修改内容 | 目的 |
 |---|---|---|
-| \`deploy_mujoco.py\` | 按仿真时间结束、分段速度指令、机体坐标系速度测量、CSV 记录 | 量化策略的指令响应 |
-| \`configs/g1.yaml\` | 设置 12 秒实验时长，使用导出的 G1 策略路径 | 固化本次实验配置，避免本机绝对路径 |
-| \`plot_velocity.py\` | CSV 检查和可复现绘图 | 从原始数据生成跟踪曲线 |
+| `deploy_mujoco.py` | 按仿真时间结束、分段速度指令、机体坐标系速度测量、CSV 记录 | 量化策略的指令响应 |
+| `configs/g1.yaml` | 设置 12 秒实验时长，使用导出的 G1 策略路径 | 固化本次实验配置，避免本机绝对路径 |
+| `plot_velocity.py` | CSV 检查和可复现绘图 | 从原始数据生成跟踪曲线 |
 
-当前仓库中的部署脚本是依据本地 WSL 文件整理出的**可移植版本**，不声称与本机原文件逐字节一致。原始工程仍保留在 \`/root/unitree_rl_gym\`。
+当前仓库中的部署脚本是依据本地 WSL 文件整理出的**可移植版本**，不声称与本机原文件逐字节一致。原始工程仍保留在 `/root/unitree_rl_gym`。
 
-经过对照，当前检查的 \`legged_gym/envs/g1/g1_config.py\` 与选定的官方基准没有差异，因此不将其列为个人原创修改。实验中的 \`-0.02\` 作为独立参数快照保存，原始配置恢复为 \`-0.01\`。
+经过对照，当前检查的 `legged_gym/envs/g1/g1_config.py` 与选定的官方基准没有差异，因此不将其列为个人原创修改。实验中的 `-0.02` 作为独立参数快照保存，原始配置恢复为 `-0.01`。
 
 ---
 
 ## 四、仓库结构
 
-\`\`\`text
+```text
 .
 ├── README.md
 ├── README_zh.md
@@ -160,39 +160,39 @@ MuJoCo Free Joint 的平移速度在世界坐标系下。代码通过旋转矩�
             ├── data/g1_velocity_log.csv
             ├── figures/g1_velocity_tracking.png
             └── scripts/plot_velocity.py
-\`\`\`
+```
 
 ---
 
 ## 五、复现 MuJoCo 实验
 
-部署脚本从 Unitree RL Gym 上游源码中导入 \`legged_gym\`，因此需要在安装好相应 Isaac Gym、MuJoCo 依赖的环境中运行。
+部署脚本从 Unitree RL Gym 上游源码中导入 `legged_gym`，因此需要在安装好相应 Isaac Gym、MuJoCo 依赖的环境中运行。
 
 以下命令对应当前 WSL 目录布局：
 
-\`\`\`bash
+```bash
 cd /root/unitree_rl_gym
 
-PYTHONPATH=/root/unitree_rl_gym \\
+PYTHONPATH=/root/unitree_rl_gym \
 python /root/Projects/unitree-rl-gym-g1-experiments/experiments/g1/mujoco_command_tracking/deploy_mujoco.py g1.yaml
-\`\`\`
+```
 
-脚本会从本仓库的 \`configs/\` 目录读取配置。默认策略路径要求导出的 TorchScript 策略位于：
+脚本会从本仓库的 `configs/` 目录读取配置。默认策略路径要求导出的 TorchScript 策略位于：
 
-\`\`\`text
+```text
 /root/unitree_rl_gym/logs/g1/exported/policies/policy_lstm_1.pt
-\`\`\`
+```
 
-如果策略保存位置不同，请修改 \`configs/g1.yaml\`。机器人 XML 模型路径通过 \`LEGGED_GYM_ROOT_DIR\` 解析。
+如果策略保存位置不同，请修改 `configs/g1.yaml`。机器人 XML 模型路径通过 `LEGGED_GYM_ROOT_DIR` 解析。
 
 从仓库中的 CSV 重新生成曲线：
 
-\`\`\`bash
-python experiments/g1/mujoco_command_tracking/scripts/plot_velocity.py \\
-  experiments/g1/mujoco_command_tracking/data/g1_velocity_log.csv \\
-  --output experiments/g1/mujoco_command_tracking/figures/g1_velocity_tracking.png \\
+```bash
+python experiments/g1/mujoco_command_tracking/scripts/plot_velocity.py \
+  experiments/g1/mujoco_command_tracking/data/g1_velocity_log.csv \
+  --output experiments/g1/mujoco_command_tracking/figures/g1_velocity_tracking.png \
   --no-show
-\`\`\`
+```
 
 PPO 单因素实验的原始 TensorBoard event 文件和 checkpoint 暂未放入仓库。当前保留的是实验说明和参数快照；正式发布定量对比前，需要从原训练环境导出标量曲线。
 
@@ -204,7 +204,7 @@ PPO 单因素实验的原始 TensorBoard event 文件和 checkpoint 暂未放入
 - CSV 按策略更新频率 50 Hz 采样，并非 500 Hz 物理步的完整状态记录。
 - 0–4 s 区间包含机器人启动阶段的瞬态响应。
 - Action Rate 实验已找到两组本地训练记录，但标量曲线对比和直接的原始动作平滑性测量仍待补充。
-- 原始本地源码目录没有 \`.git\` 元数据。所选官方 commit 用于文件差异比较，不代表已经证明整个本地源码目录与该 commit 完全一致。
+- 原始本地源码目录没有 `.git` 元数据。所选官方 commit 用于文件差异比较，不代表已经证明整个本地源码目录与该 commit 完全一致。
 - Python、PyTorch、MuJoCo、Isaac Gym、RSL-RL 的精确版本及训练命令行参数仍需补充，见 [docs/environment.md](docs/environment.md)。
 
 仓库不包含大型模型权重、虚拟环境、私人凭据或完整训练日志。
@@ -214,7 +214,7 @@ PPO 单因素实验的原始 TensorBoard event 文件和 checkpoint 暂未放入
 ## 七、上游来源与许可证
 
 - 上游项目：[unitreerobotics/unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym)
-- 文件对照基准版本：\`fb7514ad38fd7d0bb7761beda6c244befa61f9d6\`
+- 文件对照基准版本：`fb7514ad38fd7d0bb7761beda6c244befa61f9d6`
 - 上游许可证：BSD 3-Clause，已在 [THIRD_PARTY_LICENSES/UNITREE_RL_GYM_LICENSE.txt](THIRD_PARTY_LICENSES/UNITREE_RL_GYM_LICENSE.txt) 中保留声明。
 
 本仓库独立维护，不代表宇树科技官方立场或背书。
