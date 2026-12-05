@@ -63,11 +63,11 @@ sum((actions - last_actions) ** 2)
 
 实验假设是：更强的动作变化惩罚可能使策略输出更加平缓，但也可能让控制器对速度指令变化不够敏感。实验目的在于验证这种权衡，而不是预设修改后一定更好。
 
-需要特别注意：`Episode/rew_action_rate` 已经包含奖励缩放。该值变得更负，并不能单独证明原始动作变化更大。若要直接比较平滑性，需要记录类似下面的指标：
+需要特别注意：`Episode/rew_action_rate` 已经包含奖励缩放。该值变得更负，并不能单独证明原始动作变化更大。若要直接比较平滑性，需要记录相邻策略动作之差的平方 L2 范数，再对样本取平均：
 
-$$
-\operatorname{mean}\left(\|a_t-a_{t-1}\|_2^2\right)
-$$
+```python
+smoothness = torch.mean(torch.sum((actions - last_actions) ** 2, dim=-1))
+```
 
 ### 闭环速度指令跟踪
 
