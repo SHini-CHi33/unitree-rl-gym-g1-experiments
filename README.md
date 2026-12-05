@@ -6,7 +6,7 @@
 
 This repository records personal modifications and experiments based on [Unitree RL Gym](https://github.com/unitreerobotics/unitree_rl_gym). It connects code-level understanding with two practical investigations:
 
-1. **PPO reward ablation:** a one-factor experiment changing the G1 action-rate reward scale from \`-0.01\` to \`-0.02\`.
+1. **PPO reward ablation:** a one-factor experiment changing the G1 action-rate reward scale from `-0.01` to `-0.02`.
 2. **MuJoCo Sim2Sim command tracking:** a deployment-loop modification that applies a time-varying forward-velocity command, measures body-frame base velocity, and logs the response for analysis.
 
 It is an independent experiment repository, not an official Unitree implementation or a replacement for the upstream project.
@@ -38,12 +38,12 @@ These values are recalculated from the committed raw CSV. The initial segment in
 
 ### PPO action-rate reward ablation
 
-| Group | \`action_rate\` scale | Local training run |
+| Group | `action_rate` scale | Local training run |
 |---|---:|---|
-| Baseline | \`-0.01\` | \`Nov20_17-12-34_day11_baseline\` |
-| Experiment | \`-0.02\` | \`Nov20_18-21-59_day12_actionrate_002\` |
+| Baseline | `-0.01` | `Nov20_17-12-34_day11_baseline` |
+| Experiment | `-0.02` | `Nov20_18-21-59_day12_actionrate_002` |
 
-The local workspace inventory showed a \`model_1000.pt\` checkpoint and TensorBoard event file for each run. The scalar comparison and raw action-difference analysis have **not yet been published**, and exact equality of seed, environment count, source revision, and all training overrides still needs to be verified. Therefore, this README does not claim that the stronger penalty improved smoothness, stability, or tracking.
+The local workspace inventory showed a `model_1000.pt` checkpoint and TensorBoard event file for each run. The scalar comparison and raw action-difference analysis have **not yet been published**, and exact equality of seed, environment count, source revision, and all training overrides still needs to be verified. Therefore, this README does not claim that the stronger penalty improved smoothness, stability, or tracking.
 
 [Experiment design and parameter snapshots](experiments/g1/reward_ablation/action_rate/README.md)
 
@@ -55,19 +55,19 @@ The local workspace inventory showed a \`model_1000.pt\` checkpoint and TensorBo
 
 The G1 action-rate term penalizes changes between consecutive policy actions:
 
-\`\`\`python
+```python
 sum((actions - last_actions) ** 2)
-\`\`\`
+```
 
-The reward contribution is scaled by the configured reward weight and the environment time step. Changing the scale from \`-0.01\` to \`-0.02\` doubles the penalty magnitude for the same action difference.
+The reward contribution is scaled by the configured reward weight and the environment time step. Changing the scale from `-0.01` to `-0.02` doubles the penalty magnitude for the same action difference.
 
 The hypothesis is that a stronger penalty may encourage smoother policy outputs, but it may also make the controller less responsive to changing velocity commands. The experiment is designed to inspect this trade-off, not to assume that the modified setting is better.
 
-A key interpretation detail: \`Episode/rew_action_rate\` is already a scaled reward contribution. A more negative value does not, by itself, prove that the raw action difference became larger. A direct smoothness comparison requires logging a measure such as:
+A key interpretation detail: `Episode/rew_action_rate` is already a scaled reward contribution. A more negative value does not, by itself, prove that the raw action difference became larger. A direct smoothness comparison requires logging a measure such as:
 
-\[
+$
 \operatorname{mean}\left(\|a_t-a_{t-1}\|_2^2\right)
-\]
+$
 
 ### Closed-loop command tracking
 
@@ -77,7 +77,7 @@ The MuJoCo experiment changes the forward-velocity command at fixed simulation t
 
 ## 2. Control and evaluation pipeline
 
-\`\`\`text
+```text
 Velocity command
       |
       v
@@ -107,7 +107,7 @@ New robot state
              CSV measurement
                     |
                     +---- next policy observation
-\`\`\`
+```
 
 Recorded timing configuration:
 
@@ -126,19 +126,19 @@ The measured free-joint translational velocity is converted from the world frame
 
 | File | Change | Purpose |
 |---|---|---|
-| \`deploy_mujoco.py\` | Simulation-time termination, command schedule, body-frame velocity measurement, CSV logging | Make command response measurable |
-| \`configs/g1.yaml\` | 12-second experiment duration and exported G1 policy path | Configure the local experiment without a machine-specific absolute path |
-| \`plot_velocity.py\` | CSV validation and reproducible figure generation | Recreate the command-vs-velocity plot |
+| `deploy_mujoco.py` | Simulation-time termination, command schedule, body-frame velocity measurement, CSV logging | Make command response measurable |
+| `configs/g1.yaml` | 12-second experiment duration and exported G1 policy path | Configure the local experiment without a machine-specific absolute path |
+| `plot_velocity.py` | CSV validation and reproducible figure generation | Recreate the command-vs-velocity plot |
 
-The published deployment script is a **cleaned, portable reconstruction** based on the local WSL file inspected during this project. It is not claimed to be a byte-for-byte copy of that local file. The original working project remains at \`/root/unitree_rl_gym\`.
+The published deployment script is a **cleaned, portable reconstruction** based on the local WSL file inspected during this project. It is not claimed to be a byte-for-byte copy of that local file. The original working project remains at `/root/unitree_rl_gym`.
 
-The inspected \`legged_gym/envs/g1/g1_config.py\` showed no diff against the selected reference baseline, so it is not presented as an original code contribution. The \`-0.02\` action-rate value is preserved as an experiment snapshot rather than as a permanent edit to the baseline config.
+The inspected `legged_gym/envs/g1/g1_config.py` showed no diff against the selected reference baseline, so it is not presented as an original code contribution. The `-0.02` action-rate value is preserved as an experiment snapshot rather than as a permanent edit to the baseline config.
 
 ---
 
 ## 4. Repository structure
 
-\`\`\`text
+```text
 .
 ├── README.md
 ├── README_zh.md
@@ -160,39 +160,39 @@ The inspected \`legged_gym/envs/g1/g1_config.py\` showed no diff against the sel
             ├── data/g1_velocity_log.csv
             ├── figures/g1_velocity_tracking.png
             └── scripts/plot_velocity.py
-\`\`\`
+```
 
 ---
 
 ## 5. Reproduce the MuJoCo experiment
 
-The deployment script imports \`legged_gym\` from the upstream Unitree RL Gym source tree. Run it in an environment where that source tree and the required Isaac Gym / MuJoCo dependencies are available.
+The deployment script imports `legged_gym` from the upstream Unitree RL Gym source tree. Run it in an environment where that source tree and the required Isaac Gym / MuJoCo dependencies are available.
 
 Example for the local WSL layout:
 
-\`\`\`bash
+```bash
 cd /root/unitree_rl_gym
 
 PYTHONPATH=/root/unitree_rl_gym \
 python /root/Projects/unitree-rl-gym-g1-experiments/experiments/g1/mujoco_command_tracking/deploy_mujoco.py g1.yaml
-\`\`\`
+```
 
-The experiment config is loaded from this repository's own \`configs/\` folder. Its default policy path expects the exported TorchScript policy at:
+The experiment config is loaded from this repository's own `configs/` folder. Its default policy path expects the exported TorchScript policy at:
 
-\`\`\`text
+```text
 /root/unitree_rl_gym/logs/g1/exported/policies/policy_lstm_1.pt
-\`\`\`
+```
 
-Edit \`configs/g1.yaml\` if your exported policy is stored elsewhere. The referenced XML model is resolved through \`LEGGED_GYM_ROOT_DIR\`.
+Edit `configs/g1.yaml` if your exported policy is stored elsewhere. The referenced XML model is resolved through `LEGGED_GYM_ROOT_DIR`.
 
 Recreate the plot from the committed CSV:
 
-\`\`\`bash
+```bash
 python experiments/g1/mujoco_command_tracking/scripts/plot_velocity.py \
   experiments/g1/mujoco_command_tracking/data/g1_velocity_log.csv \
   --output experiments/g1/mujoco_command_tracking/figures/g1_velocity_tracking.png \
   --no-show
-\`\`\`
+```
 
 For the PPO training ablation, the original local TensorBoard event files and checkpoints are not committed. The run identifiers and parameter snapshots are recorded, but scalar curves should be exported from the original training environment before claiming a quantitative comparison.
 
@@ -204,7 +204,7 @@ For the PPO training ablation, the original local TensorBoard event files and ch
 - The CSV is sampled at 50 Hz (policy update instants), not at the 500 Hz physics rate.
 - The first 0–4 s segment contains startup transient behavior.
 - The action-rate ablation has two identified local training runs, but its scalar comparison and direct raw-action smoothness measurement are still pending.
-- The original local source directory had no \`.git\` metadata. The selected upstream reference commit is a comparison baseline, not proof that the complete local source tree was byte-identical to that commit.
+- The original local source directory had no `.git` metadata. The selected upstream reference commit is a comparison baseline, not proof that the complete local source tree was byte-identical to that commit.
 - Exact dependency versions and all training CLI overrides are listed as pending in [docs/environment.md](docs/environment.md).
 
 No large model checkpoints, virtual environments, private credentials, or full training logs are included.
@@ -214,7 +214,7 @@ No large model checkpoints, virtual environments, private credentials, or full t
 ## 7. Upstream source and license
 
 - Upstream project: [unitreerobotics/unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym)
-- Reference commit used for file comparison: \`fb7514ad38fd7d0bb7761beda6c244befa61f9d6\`
+- Reference commit used for file comparison: `fb7514ad38fd7d0bb7761beda6c244befa61f9d6`
 - Upstream license: BSD 3-Clause; the required notice is preserved in [THIRD_PARTY_LICENSES/UNITREE_RL_GYM_LICENSE.txt](THIRD_PARTY_LICENSES/UNITREE_RL_GYM_LICENSE.txt).
 
 This repository is independently maintained and is not endorsed by Unitree Robotics.
