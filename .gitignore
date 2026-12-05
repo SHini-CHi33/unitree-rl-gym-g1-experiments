@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Training outputs and model weights
+logs/
+runs/
+wandb/
+tensorboard/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Local machine files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Large raw videos by default
+*.mp4
+*.mov
