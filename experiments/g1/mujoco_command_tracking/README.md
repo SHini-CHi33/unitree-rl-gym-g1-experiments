@@ -26,10 +26,11 @@ The command is updated immediately before policy inference. Velocity is recorded
 Run from the Unitree RL Gym source root after installing its dependencies and exporting a compatible G1 TorchScript policy.
 
 ~~~bash
-python /path/to/unitree-rl-gym-g1-experiments/experiments/g1/mujoco_command_tracking/deploy_mujoco.py g1.yaml
+cd /root/unitree_rl_gym
+PYTHONPATH=/root/unitree_rl_gym python /root/Projects/unitree-rl-gym-g1-experiments/experiments/g1/mujoco_command_tracking/deploy_mujoco.py g1.yaml
 ~~~
 
-The script resolves g1.yaml under the upstream source tree's deploy/deploy_mujoco/configs directory because LEGGED_GYM_ROOT_DIR is imported from the Unitree source package. Copy configs/g1.yaml into that upstream config directory, or adjust config-path handling to point at this repository's config folder. Ensure policy_path resolves to the exported TorchScript policy.
+The script loads g1.yaml from its own configs/ folder. It still imports legged_gym from the Unitree source tree, so run it with the Unitree source root as the working directory (or set PYTHONPATH to that directory). Ensure policy_path resolves to the exported TorchScript policy.
 
 The run writes g1_velocity_log.csv to the Unitree source root, matching the local experiment behavior.
 
