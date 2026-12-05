@@ -60,7 +60,7 @@ Report metrics separately for each command segment and over the full run. Consid
 
 ## Current result status
 
-The local workspace contains g1_velocity_log.csv and g1_velocity_tracking.png, but those original files have not yet been added to this GitHub repository. The actual plot and numeric metrics must be copied from the local run; no synthetic curve is included here.
+The original g1_velocity_log.csv (600 samples over 12 s) and g1_velocity_tracking.png are now committed in data/ and figures/. Recomputed overall metrics are MAE = 0.0467 m/s and RMSE = 0.0699 m/s. Segment-level metrics and interpretation are summarized in the repository root README. These values describe one simulation run, not a repeated-trial robustness study.
 
 ## Important caveats
 
