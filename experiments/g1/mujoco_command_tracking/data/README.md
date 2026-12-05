@@ -1,1 +1,1 @@
-Copy the original g1_velocity_log.csv from /root/unitree_rl_gym/g1_velocity_log.csv into this directory. The original raw data is not fabricated or regenerated in this repository.
+The original MuJoCo velocity log is committed as `g1_velocity_log.csv` in this directory. It contains 600 policy-update samples with columns `sim_time`, `cmd_vx`, and `actual_vx`. Do not replace it with generated or synthetic data.
