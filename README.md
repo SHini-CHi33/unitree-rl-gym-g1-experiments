@@ -65,9 +65,9 @@ The hypothesis is that a stronger penalty may encourage smoother policy outputs,
 
 A key interpretation detail: `Episode/rew_action_rate` is already a scaled reward contribution. A more negative value does not, by itself, prove that the raw action difference became larger. A direct smoothness comparison requires logging a measure such as:
 
-$
+$$
 \operatorname{mean}\left(\|a_t-a_{t-1}\|_2^2\right)
-$
+$$
 
 ### Closed-loop command tracking
 
