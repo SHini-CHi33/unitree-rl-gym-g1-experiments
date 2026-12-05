@@ -65,9 +65,9 @@ sum((actions - last_actions) ** 2)
 
 需要特别注意：`Episode/rew_action_rate` 已经包含奖励缩放。该值变得更负，并不能单独证明原始动作变化更大。若要直接比较平滑性，需要记录类似下面的指标：
 
-$
+$$
 \operatorname{mean}\left(\|a_t-a_{t-1}\|_2^2\right)
-$
+$$
 
 ### 闭环速度指令跟踪
 
