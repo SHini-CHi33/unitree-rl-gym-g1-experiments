@@ -63,11 +63,11 @@ The reward contribution is scaled by the configured reward weight and the enviro
 
 The hypothesis is that a stronger penalty may encourage smoother policy outputs, but it may also make the controller less responsive to changing velocity commands. The experiment is designed to inspect this trade-off, not to assume that the modified setting is better.
 
-A key interpretation detail: `Episode/rew_action_rate` is already a scaled reward contribution. A more negative value does not, by itself, prove that the raw action difference became larger. A direct smoothness comparison requires logging a measure such as:
+A key interpretation detail: `Episode/rew_action_rate` is already a scaled reward contribution. A more negative value does not, by itself, prove that the raw action difference became larger. A direct smoothness comparison requires logging a measure such as the mean squared L2 change between consecutive actions:
 
-$$
-\operatorname{mean}\left(\|a_t-a_{t-1}\|_2^2\right)
-$$
+```python
+smoothness = torch.mean(torch.sum((actions - last_actions) ** 2, dim=-1))
+```
 
 ### Closed-loop command tracking
 
