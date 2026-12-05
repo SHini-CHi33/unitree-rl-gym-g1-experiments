@@ -1,1 +1,1 @@
-Copy the original g1_velocity_tracking.png from /root/unitree_rl_gym/g1_velocity_tracking.png into this directory. Keep the original plot generated from the CSV; do not replace it with a schematic illustration.
+The original plot generated from `g1_velocity_log.csv` is committed as `g1_velocity_tracking.png`. Keep this measured result separate from conceptual or schematic illustrations.
