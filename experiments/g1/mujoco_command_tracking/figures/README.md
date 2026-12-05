@@ -1,0 +1,1 @@
+Copy the original g1_velocity_tracking.png from /root/unitree_rl_gym/g1_velocity_tracking.png into this directory. Keep the original plot generated from the CSV; do not replace it with a schematic illustration.
